@@ -27,21 +27,21 @@ class MainActivity : ComponentActivity() {
     private val vm: MainViewModel by viewModels()
 
     private val onBinderReceived = Shizuku.OnBinderReceivedListener {
-        vm.refreshShizukuState()
+        vm.refreshPrivilegeState()
         vm.loadApps(forceRefresh = false)
     }
 
     private val onBinderDead = Shizuku.OnBinderDeadListener {
-        vm.refreshShizukuState()
+        vm.refreshPrivilegeState()
     }
 
     private val onPermissionResult = Shizuku.OnRequestPermissionResultListener { _, grantResult ->
         if (grantResult == PackageManager.PERMISSION_GRANTED) {
-            vm.refreshShizukuState()
+            vm.refreshPrivilegeState()
             vm.refreshApps()
         } else {
-            Toast.makeText(this, "Shizuku permission denied", Toast.LENGTH_SHORT).show()
-            vm.refreshShizukuState()
+            Toast.makeText(this, getString(R.string.toast_shizuku_denied), Toast.LENGTH_SHORT).show()
+            vm.refreshPrivilegeState()
         }
     }
 

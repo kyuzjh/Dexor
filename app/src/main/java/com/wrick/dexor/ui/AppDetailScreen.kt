@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -45,7 +46,7 @@ import java.util.Locale
 fun AppDetailScreen(
     app: AppInfo,
     isCompiling: Boolean,
-    isShizukuReady: Boolean = true,
+    isPrivilegeReady: Boolean = true,
     onRequestPermission: () -> Unit = {},
     onBack: () -> Unit,
     onCompile: (String) -> Unit,
@@ -82,13 +83,13 @@ fun AppDetailScreen(
                         .padding(horizontal = 20.dp, vertical = 24.dp)
                 ) {
                     Text(
-                        "Select Compiler Filter",
+                        stringResource(R.string.filter_dialog_title),
                         style = MaterialTheme.typography.titleLarge,
                         color = Color.White
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        "Choose an ART compilation mode for ${app.name}",
+                        stringResource(R.string.filter_dialog_subtitle, app.name),
                         style = MaterialTheme.typography.bodySmall,
                         color = Color(0xFF90A4AE)
                     )
@@ -131,14 +132,14 @@ fun AppDetailScreen(
                                         )
                                         Spacer(Modifier.width(8.dp))
                                         Text(
-                                            "~${mode.estimatedSecondsPerApp}s",
+                                            stringResource(R.string.estimated_seconds, mode.estimatedSecondsPerApp),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = Color(0xFF78909C)
                                         )
                                     }
                                     Spacer(Modifier.height(2.dp))
                                     Text(
-                                        mode.description,
+                                        stringResource(mode.descriptionRes),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = Color(0xFF90A4AE)
                                     )
@@ -159,7 +160,7 @@ fun AppDetailScreen(
                             shape = RoundedCornerShape(DexorDimensions.cornerSmall)
                         ) {
                             Text(
-                                "Cancel",
+                                stringResource(R.string.action_cancel),
                                 color = Color(0xFF90CAF9),
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.SemiBold
@@ -195,7 +196,7 @@ fun AppDetailScreen(
                             onClick = onBack,
                             modifier = Modifier.size(DexorDimensions.minTouchTarget)
                         ) {
-                            Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                            Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.action_back))
                         }
                     }
                 },
@@ -232,7 +233,7 @@ fun AppDetailScreen(
                         ) {
                             Column {
                                 Text(
-                                    "Selected Filter",
+                                    stringResource(R.string.label_selected_filter),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = Color(0xFF90A4AE)
                                 )
@@ -246,7 +247,7 @@ fun AppDetailScreen(
                             Spacer(Modifier.width(8.dp))
                             Icon(
                                 Icons.Default.ArrowDropDown,
-                                contentDescription = "Change Filter",
+                                contentDescription = stringResource(R.string.cd_change_filter),
                                 tint = Color(0xFF90CAF9)
                             )
                         }
@@ -254,7 +255,7 @@ fun AppDetailScreen(
 
                     Button(
                         onClick = {
-                            if (!isShizukuReady) {
+                            if (!isPrivilegeReady) {
                                 onRequestPermission()
                             } else {
                                 onCompile(selectedModeId)
@@ -262,7 +263,7 @@ fun AppDetailScreen(
                         },
                         enabled = !isCompiling,
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (isShizukuReady) Color(0xFF2196F3) else Color(0xFFE65100)
+                            containerColor = if (isPrivilegeReady) Color(0xFF2196F3) else Color(0xFFE65100)
                         ),
                         shape = RoundedCornerShape(DexorDimensions.cornerMedium),
                         modifier = Modifier.defaultMinSize(minHeight = DexorDimensions.minTouchTarget)
@@ -274,15 +275,15 @@ fun AppDetailScreen(
                                 strokeWidth = 2.dp
                             )
                             Spacer(Modifier.width(DexorDimensions.spaceSmall))
-                            Text("Optimizing...")
-                        } else if (!isShizukuReady) {
+                            Text(stringResource(R.string.compiling))
+                        } else if (!isPrivilegeReady) {
                             Icon(
                                 Icons.Default.Info,
                                 contentDescription = null,
                                 modifier = Modifier.size(DexorDimensions.iconSizeSmall)
                             )
                             Spacer(Modifier.width(DexorDimensions.spaceExtraSmall))
-                            Text("Grant Permission")
+                            Text(stringResource(R.string.action_grant_access))
                         } else {
                             Icon(
                                 Icons.Default.PlayArrow,
@@ -290,7 +291,7 @@ fun AppDetailScreen(
                                 modifier = Modifier.size(DexorDimensions.iconSizeSmall)
                             )
                             Spacer(Modifier.width(DexorDimensions.spaceExtraSmall))
-                            Text("Apply Mode")
+                            Text(stringResource(R.string.action_apply_mode))
                         }
                     }
                 }
@@ -357,12 +358,12 @@ fun AppDetailScreen(
                                 ) {
                                     Image(
                                         painter = painterResource(id = R.drawable.ic_google_play),
-                                        contentDescription = "Google Play",
+                                        contentDescription = stringResource(R.string.source_google_play),
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Spacer(Modifier.width(6.dp))
                                     Text(
-                                        text = "Google Play",
+                                        text = stringResource(R.string.source_google_play),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = Color(0xFFECEFF1)
                                     )
@@ -377,7 +378,11 @@ fun AppDetailScreen(
                                 shape = RoundedCornerShape(DexorDimensions.cornerSmall)
                             ) {
                                 Text(
-                                    text = if (app.source == InstallSource.SYSTEM) "System" else "User",
+                                    text = if (app.source == InstallSource.SYSTEM) {
+                                        stringResource(R.string.source_system)
+                                    } else {
+                                        stringResource(R.string.source_user)
+                                    },
                                     style = MaterialTheme.typography.labelSmall,
                                     color = Color.White,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -396,7 +401,7 @@ fun AppDetailScreen(
                         horizontalArrangement = Arrangement.spacedBy(DexorDimensions.spaceMedium)
                     ) {
                         MetricCard(
-                            label = "DEX FILTER",
+                            label = stringResource(R.string.label_dex_filter),
                             value = app.dexStatus,
                             color = when (app.dexStatus.lowercase()) {
                                 "speed", "speed-profile" -> Color(0xFF2E7D32)
@@ -409,7 +414,7 @@ fun AppDetailScreen(
                             modifier = Modifier.weight(1f)
                         )
                         MetricCard(
-                            label = "TRIGGER REASON",
+                            label = stringResource(R.string.label_trigger_reason),
                             value = app.dexReason,
                             color = Color(0xFF263238),
                             modifier = Modifier.weight(1f)
@@ -429,16 +434,27 @@ fun AppDetailScreen(
                     verticalArrangement = Arrangement.spacedBy(DexorDimensions.spaceMedium)
                 ) {
                     Text(
-                        "Package Information & File Paths",
+                        stringResource(R.string.package_info_title),
                         style = MaterialTheme.typography.titleMedium,
                         color = Color(0xFF90CAF9)
                     )
 
-                    SpecRow("Version", "${app.versionName} (${app.versionCode})")
-                    SpecRow("Target / Min SDK", "Android ${app.targetSdk} (API ${app.targetSdk}) / Min ${app.minSdk ?: "N/A"}")
-                    SpecRow("Last Updated", formatDetailTime(app.lastUpdateTime))
-                    SpecRow("APK Source Path", app.codePath ?: "Unknown", isMonospace = true)
-                    SpecRow("Private Data Dir", app.dataDir ?: "Unknown", isMonospace = true)
+                    SpecRow(stringResource(R.string.label_version), "${app.versionName} (${app.versionCode})")
+                    SpecRow(
+                        stringResource(R.string.label_target_min_sdk),
+                        stringResource(R.string.sdk_value, app.targetSdk, app.minSdk ?: "N/A")
+                    )
+                    SpecRow(stringResource(R.string.label_last_updated), formatDetailTime(app.lastUpdateTime))
+                    SpecRow(
+                        stringResource(R.string.label_apk_source),
+                        app.codePath ?: stringResource(R.string.value_unknown),
+                        isMonospace = true
+                    )
+                    SpecRow(
+                        stringResource(R.string.label_data_dir),
+                        app.dataDir ?: stringResource(R.string.value_unknown),
+                        isMonospace = true
+                    )
                 }
             }
         }

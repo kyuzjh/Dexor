@@ -7,9 +7,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.wrick.dexor.R
 import com.wrick.dexor.model.COMPILE_MODES
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -30,8 +32,8 @@ fun CompilationBottomSheet(
                 .padding(bottom = 32.dp)
         ) {
             Text(
-                text = if (appName != null) "Compile: $appName"
-                       else "Batch Optimization ($batchCount apps)",
+                text = if (appName != null) stringResource(R.string.compile_title, appName)
+                       else stringResource(R.string.batch_sheet_title, batchCount),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = Color.White,
@@ -57,7 +59,7 @@ fun CompilationBottomSheet(
                             color = Color.White
                         )
                         Text(
-                            text = mode.description,
+                            text = stringResource(mode.descriptionRes),
                             style = MaterialTheme.typography.bodySmall,
                             color = Color(0xFF90A4AE)
                         )
@@ -65,8 +67,13 @@ fun CompilationBottomSheet(
                             val totalSec = mode.estimatedSecondsPerApp * batchCount
                             val minutes = totalSec / 60
                             val seconds = totalSec % 60
+                            val duration = if (minutes > 0) {
+                                stringResource(R.string.duration_min_sec, minutes, seconds)
+                            } else {
+                                stringResource(R.string.duration_sec, seconds)
+                            }
                             Text(
-                                text = "Estimated total: ${if (minutes > 0) "${minutes}m " else ""}${seconds}s ($batchCount packages)",
+                                text = stringResource(R.string.estimated_total, duration, batchCount),
                                 fontSize = 11.sp,
                                 color = Color(0xFF90CAF9),
                                 fontWeight = FontWeight.Medium,

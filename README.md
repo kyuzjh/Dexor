@@ -9,7 +9,7 @@
 <p align="center">
   <a href="https://github.com/DeveshTone/Dexor/releases"><img src="https://img.shields.io/badge/Release-v1.0.0-blue?style=flat-square" alt="Release" /></a>
   <a href="https://developer.android.com"><img src="https://img.shields.io/badge/Android-9.0%20--%2015%20(API%2028--35)-brightgreen?style=flat-square" alt="Android Support" /></a>
-  <a href="https://github.com/RikkaApps/Shizuku"><img src="https://img.shields.io/badge/Shizuku-API%2013.1+-orange?style=flat-square" alt="Shizuku Required" /></a>
+  <a href="https://github.com/RikkaApps/Shizuku"><img src="https://img.shields.io/badge/Shizuku%20%2F%20Root-Supported-orange?style=flat-square" alt="Shizuku or Root" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/APK%20Size-3.16%20MB-purple?style=flat-square" alt="APK Size" />
   <img src="https://img.shields.io/badge/Privacy-100%25%20Offline%20(Zero%20Internet)-success?style=flat-square" alt="100% Offline" />
@@ -19,9 +19,9 @@
 
 ## What is Dexor?
 
-**Dexor** is a modern, non-root Android utility that puts you in control of how your applications are compiled and executed by the **Android Runtime (ART)**.
+**Dexor** is a modern Android utility that puts you in control of how your applications are compiled and executed by the **Android Runtime (ART)**.
 
-By leveraging [Shizuku](https://github.com/RikkaApps/Shizuku) to interface safely with Android's internal compilation service (`cmd package compile`), Dexor lets you trigger on-demand and batch Ahead-Of-Time (AOT) compilation without requiring root access.
+By leveraging [Shizuku](https://github.com/RikkaApps/Shizuku) **or root** to interface safely with Android's internal compilation service (`cmd package compile`), Dexor lets you trigger on-demand and batch Ahead-Of-Time (AOT) compilation with whichever privilege backend you prefer.
 
 ### How it Works (Why You Need It)
 
@@ -44,12 +44,13 @@ When Android apps are installed or updated, they consist of Dalvik Executable (D
 
 ## Key Features
 
-- **Elevated AOT Compilation Without Root:** Utilizes Shizuku IPC to safely execute native `cmd package compile` commands without modifying system partitions.
+- **Shizuku or Root Authorization:** Choose between Shizuku IPC (no root required) and a granted root shell (Magisk / KernelSU / SuperSU) to execute native `cmd package compile` commands without modifying system partitions.
 - **Deep Dexopt State Inspection:** Inspect real-time compiler filters (`speed`, `space`, `verify`, `everything`), compilation trigger reasons (`cmdline`, `install`, `bg-dexopt`), and APK path details for every installed package.
 - **Batch Optimization Pipeline:** Select multiple apps across user and system categories to compile sequentially, featuring live progress indicators and estimated time calculations.
 - **Instant Search & Multi-Criteria Filtering:** Filter between User and System apps, and sort instantly by App Name, DEX Status, or Package Source.
 - **100% Offline & Private:** `android.permission.INTERNET` is completely absent from the manifest. Dexor does not collect telemetry, track usage, or display advertisements.
 - **Lightweight & High Performance:** Built with Jetpack Compose, an asynchronous coroutine pipeline, in-memory Room caching, and compressed to just **3.16 MB** with R8 full minification.
+- **Localized UI:** Full English and Simplified Chinese (简体中文) interface, following the system language automatically.
 
 ---
 
@@ -69,10 +70,12 @@ Dexor exposes Android's native compilation filters so you can balance runtime ex
 ## Requirements
 
 - **Android Version:** Android 9.0 to Android 15 (API 28 – 35)
-- **Privilege Manager:** [Shizuku](https://github.com/RikkaApps/Shizuku) (v13.1.5 or newer) running via Wireless Debugging, ADB, or Root
+- **Privilege Backend (choose one):**
+  - [Shizuku](https://github.com/RikkaApps/Shizuku) (v13.1.5 or newer) running via Wireless Debugging or ADB, **or**
+  - Root via Magisk, KernelSU, SuperSU, or another `su` provider
 
 > [!NOTE]
-> Shizuku is required to grant Dexor the elevated permissions needed to trigger package compilation. If Shizuku is inactive, Dexor operates in a read-only inspection mode. Visit the [Shizuku Setup Guide](https://shizuku.rikka.app/guide/setup/) for setup instructions.
+> Dexor needs one elevated privilege backend to trigger package compilation. Pick **Shizuku** or **Root** in Settings → Elevated Privileges. If neither is available, Dexor operates in a read-only inspection mode. For Shizuku, visit the [Shizuku Setup Guide](https://shizuku.rikka.app/guide/setup/).
 
 ---
 
@@ -80,7 +83,7 @@ Dexor exposes Android's native compilation filters so you can balance runtime ex
 
 1. Download the latest **`app-release.apk`** from [GitHub Releases](https://github.com/DeveshTone/Dexor/releases).
 2. Install the APK on your Android device.
-3. Ensure [Shizuku](https://shizuku.rikka.app/) is running, then launch Dexor and grant permission when prompted.
+3. Launch Dexor, open **Settings → Elevated Privileges**, choose **Shizuku** or **Root**, then grant permission when prompted.
 
 ---
 
@@ -109,7 +112,7 @@ The optimized release APK will be generated at:
 Dexor adheres strictly to privacy-first Android development:
 - **Zero Network Permissions:** No `INTERNET` permission requested. Network access is physically impossible.
 - **Zero Trackers:** No analytics SDKs, crash report beacons, or third-party advertising libraries.
-- **System Integrity:** Operates strictly through Android's documented package management endpoints; system partitions remain untouched.
+- **System Integrity:** Operates strictly through Android's documented package management endpoints; system partitions remain untouched. Root mode only runs standard shell commands through `su`.
 
 ---
 

@@ -1,0 +1,144 @@
+<resources>
+    <string name="app_name">Dexor</string>
+
+    <!-- 通用 -->
+    <string name="action_back">返回</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_retry">重试</string>
+    <string name="action_grant">授权</string>
+    <string name="action_recheck">重新检测</string>
+    <string name="action_refresh">刷新</string>
+    <string name="action_search">搜索</string>
+    <string name="action_clear">清除</string>
+    <string name="value_unknown">未知</string>
+
+    <!-- 主界面 -->
+    <string name="selected_count">已选择 %1$d 项</string>
+    <string name="sort_by_name">按名称排序</string>
+    <string name="sort_by_dex">按 DEX 状态排序</string>
+    <string name="sort_by_source">按来源排序</string>
+    <string name="cd_sort_options">排序选项</string>
+    <string name="cd_settings_about">设置与关于</string>
+    <string name="settings_about">设置与关于</string>
+    <string name="select_all">全选</string>
+    <string name="batch_optimize_count">批量优化（%1$d 个应用）</string>
+    <string name="scroll_to_top">回到顶部</string>
+    <string name="search_hint">按名称或包名搜索…</string>
+    <string name="tab_user_apps">用户应用</string>
+    <string name="tab_system_apps">系统应用</string>
+    <string name="loading_packages">正在加载应用…</string>
+    <string name="no_packages">未找到匹配的应用</string>
+    <string name="batch_progress_title">批量优化进行中</string>
+    <string name="batch_progress_count">已完成 %1$d / %2$d</string>
+    <string name="batch_progress_remaining">预计剩余：约 %1$d 秒</string>
+    <string name="placeholder_select_app">选择一个应用以查看 DEX 优化详情</string>
+
+    <!-- 授权横幅 -->
+    <string name="banner_shizuku_not_running">Shizuku 未运行</string>
+    <string name="banner_root_unavailable">Root 不可用</string>
+    <string name="banner_shizuku_start">请先启动 Shizuku 服务，然后点击重试</string>
+    <string name="banner_root_install">未找到 su，请安装 Root 方案后点击重试</string>
+    <string name="banner_shizuku_needed">需要授予 Shizuku 权限</string>
+    <string name="banner_root_needed">需要授予 Root 权限</string>
+    <string name="banner_shizuku_grant_desc">点击授权以启用 dex2oat 编译与检测</string>
+    <string name="banner_root_grant_desc">点击授权以弹出超级用户请求</string>
+
+    <!-- 设置 -->
+    <string name="app_subtitle">统一 DEX2OAT 管理器</string>
+    <string name="badge_offline" formatted="false">100% 离线</string>
+    <string name="badge_open_source">开源</string>
+    <string name="section_privileges">提权与授权</string>
+    <string name="privilege_method_title">授权方式</string>
+    <string name="privilege_method_desc">选择 Dexor 获取高权限 Shell 的方式。</string>
+    <string name="method_shizuku">Shizuku</string>
+    <string name="method_shizuku_desc">推荐。无需 Root，可通过无线调试或 ADB 使用。</string>
+    <string name="method_root">Root</string>
+    <string name="method_root_desc">使用 Magisk、KernelSU 或 SuperSU 授予 Dexor 超级用户权限。</string>
+    <string name="service_shizuku">Shizuku 服务</string>
+    <string name="service_root">Root（su）</string>
+    <string name="status_ready">已授权并可正常使用</string>
+    <string name="status_permission_required">需要授权</string>
+    <string name="status_service_inactive">服务未运行</string>
+    <string name="status_root_unavailable">Root 不可用</string>
+    <string name="desc_shizuku_ready">Dexor 已连接 Shizuku，并拥有高权限 Shell 执行能力，可以执行原生编译命令。</string>
+    <string name="desc_root_ready">Dexor 已获得超级用户权限，可以直接以 Root 身份执行原生编译命令。</string>
+    <string name="desc_shizuku_no_permission">Shizuku 服务正在运行，但尚未授予 Dexor 权限。请授权以启用 dexopt 编译。</string>
+    <string name="desc_root_no_permission">已检测到 Root，但尚未授予 Dexor 超级用户权限。点击“授予 Root 权限”弹出 su 请求。</string>
+    <string name="desc_shizuku_inactive">Shizuku 服务未运行。请通过无线调试（ADB）或 Root 启动后再使用编译功能。</string>
+    <string name="desc_root_unavailable">未在设备上找到 su。请安装 Magisk、KernelSU 或其他 Root 方案，然后重新检测。</string>
+    <string name="action_grant_shizuku">授予 Shizuku 权限</string>
+    <string name="action_grant_root">授予 Root 权限</string>
+    <string name="shizuku_help_link">需要帮助？查看官方设置指南</string>
+    <string name="action_setup_guide">设置指南</string>
+    <string name="section_privacy">隐私与安全</string>
+    <string name="privacy_title" formatted="false">100% 离线且私密</string>
+    <string name="privacy_body">Dexor 不申请任何网络权限（清单中不包含 android.permission.INTERNET）。应用不含遥测、分析、追踪或崩溃日志收集，所有操作均在本机完成。</string>
+    <string name="privacy_safety_title">系统安全说明</string>
+    <string name="privacy_safety_body">所有编译操作均通过 Shizuku 或已授权的 Root Shell 执行 Android 标准平台命令（\'cmd package compile\'）。Dexor 不会修改只读系统分区，也不会更改设备安全配置。</string>
+    <string name="section_about">关于与致谢</string>
+    <string name="label_developer">开发者</string>
+    <string name="label_license">许可证</string>
+    <string name="license_mit">MIT 许可证</string>
+    <string name="label_third_party">第三方库</string>
+    <string name="label_shizuku_api">Shizuku API</string>
+    <string name="label_compose">Jetpack Compose</string>
+    <string name="label_room">Room SQLite</string>
+    <string name="label_coil">Coil</string>
+    <string name="lib_apache_rikka">Apache 2.0（RikkaApps）</string>
+    <string name="lib_apache_google">Apache 2.0（Google LLC）</string>
+    <string name="lib_apache_coil">Apache 2.0（Coil 贡献者）</string>
+    <string name="action_github_repo">GitHub 仓库</string>
+    <string name="action_releases">版本发布</string>
+
+    <!-- 应用详情 -->
+    <string name="filter_dialog_title">选择编译过滤器</string>
+    <string name="filter_dialog_subtitle">为 %1$s 选择 ART 编译模式</string>
+    <string name="estimated_seconds">约 %1$d 秒</string>
+    <string name="label_selected_filter">当前过滤器</string>
+    <string name="cd_change_filter">更改过滤器</string>
+    <string name="compiling">正在优化…</string>
+    <string name="action_grant_access">授予权限</string>
+    <string name="action_apply_mode">应用模式</string>
+    <string name="label_dex_filter">DEX 过滤器</string>
+    <string name="label_trigger_reason">触发原因</string>
+    <string name="package_info_title">应用信息与文件路径</string>
+    <string name="label_version">版本</string>
+    <string name="label_target_min_sdk">目标 / 最低 SDK</string>
+    <string name="sdk_value">Android %1$d（API %1$d）/ 最低 %2$s</string>
+    <string name="label_last_updated">最后更新</string>
+    <string name="label_apk_source">APK 源路径</string>
+    <string name="label_data_dir">私有数据目录</string>
+    <string name="source_google_play">Google Play</string>
+    <string name="source_system">系统</string>
+    <string name="source_user">用户</string>
+
+    <!-- 编译模式 -->
+    <string name="mode_verify_desc">完全清除所有原生代码二进制文件，释放最多存储空间，使应用回到纯 JIT 解释执行。</string>
+    <string name="mode_space_desc">仅编译核心初始化方法，在保证应用启动稳定的同时尽可能降低存储占用。</string>
+    <string name="mode_speed_desc">强制将所有可访问的方法编译为原生机器码，最大程度提升运行流畅度并消除微卡顿（适合游戏）。</string>
+    <string name="mode_everything_desc">编译所有代码并解析全部类引用，提供最大程度的深度优化，但占用存储空间最多。</string>
+
+    <!-- 编译选择面板 -->
+    <string name="compile_title">编译：%1$s</string>
+    <string name="batch_sheet_title">批量优化（%1$d 个应用）</string>
+    <string name="estimated_total">预计总计：%1$s（%2$d 个应用）</string>
+    <string name="duration_min_sec">%1$d 分 %2$d 秒</string>
+    <string name="duration_sec">%1$d 秒</string>
+
+    <!-- 来源标签 -->
+    <string name="chip_system">系统</string>
+    <string name="chip_play">谷歌</string>
+    <string name="chip_user">用户</string>
+
+    <!-- 提示消息 -->
+    <string name="snack_load_error">加载应用失败：%1$s</string>
+    <string name="snack_refreshed">已刷新 %1$d 个应用</string>
+    <string name="snack_refresh_failed">刷新失败：%1$s</string>
+    <string name="snack_optimizing">正在优化 %1$s（%2$s）…</string>
+    <string name="snack_optimized">%1$s 优化完成（%2$s）</string>
+    <string name="snack_failed">失败：%1$s</string>
+    <string name="snack_batch_complete">批量完成：成功优化 %1$d 个，失败 %2$d 个</string>
+    <string name="snack_permission_required">应用此模式需要提权授权</string>
+    <string name="snack_root_not_granted">未获得 Root 权限</string>
+    <string name="toast_shizuku_denied">Shizuku 权限被拒绝</string>
+</resources>

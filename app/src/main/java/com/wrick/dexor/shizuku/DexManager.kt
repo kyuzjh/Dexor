@@ -1,5 +1,7 @@
 package com.wrick.dexor.shizuku
 
+import com.wrick.dexor.privilege.PrivilegeManager
+
 object DexManager {
     data class DexoptState(val status: String, val reason: String)
 
@@ -9,7 +11,7 @@ object DexManager {
      * Uses streaming lineSequence and zero regexes to prevent GC pauses.
      */
     suspend fun getAllDexoptStates(): Map<String, DexoptState> {
-        val output = ShizukuHelper.execOrEmpty("dumpsys package dexopt")
+        val output = PrivilegeManager.execOrEmpty("dumpsys package dexopt")
         if (output.isBlank()) return emptyMap()
 
         val map = HashMap<String, DexoptState>(400)
@@ -47,7 +49,7 @@ object DexManager {
      */
     suspend fun getDexoptState(packageName: String): DexoptState? {
         val command = "dumpsys package dexopt | grep -F -A 2 '[$packageName]'"
-        val output = ShizukuHelper.execOrEmpty(command)
+        val output = PrivilegeManager.execOrEmpty(command)
 
         if (output.isNotBlank()) {
             val statusIdx = output.indexOf("[status=")
@@ -74,7 +76,7 @@ object DexManager {
      */
     suspend fun compilePackage(packageName: String, mode: String): Result<String> {
         val command = "cmd package compile -m $mode -f $packageName"
-        return ShizukuHelper.exec(command)
+        return PrivilegeManager.exec(command)
     }
 }
 

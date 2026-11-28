@@ -5,10 +5,16 @@ import coil.ImageLoader
 import coil.ImageLoaderFactory
 import coil.imageLoader
 import coil.memory.MemoryCache
+import com.wrick.dexor.privilege.PrivilegeManager
 import com.wrick.dexor.ui.util.AppIconFetcher
 import com.wrick.dexor.ui.util.AppIconKeyer
 
 class DexorApplication : Application(), ImageLoaderFactory {
+
+    override fun onCreate() {
+        super.onCreate()
+        PrivilegeManager.init(this)
+    }
 
     override fun newImageLoader(): ImageLoader {
         return ImageLoader.Builder(this)

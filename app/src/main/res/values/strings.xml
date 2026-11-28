@@ -1,3 +1,144 @@
 <resources>
     <string name="app_name">Dexor</string>
+
+    <!-- Common -->
+    <string name="action_back">Back</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_grant">Grant</string>
+    <string name="action_recheck">Recheck</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="action_search">Search</string>
+    <string name="action_clear">Clear</string>
+    <string name="value_unknown">Unknown</string>
+
+    <!-- Main screen -->
+    <string name="selected_count">%1$d Selected</string>
+    <string name="sort_by_name">Sort by Name</string>
+    <string name="sort_by_dex">Sort by DEX Status</string>
+    <string name="sort_by_source">Sort by Source</string>
+    <string name="cd_sort_options">Sort Options</string>
+    <string name="cd_settings_about">Settings &amp; About</string>
+    <string name="settings_about">Settings &amp; About</string>
+    <string name="select_all">All</string>
+    <string name="batch_optimize_count">Batch Optimize (%1$d apps)</string>
+    <string name="scroll_to_top">Scroll to top</string>
+    <string name="search_hint">Search by name or package...</string>
+    <string name="tab_user_apps">User Apps</string>
+    <string name="tab_system_apps">System Apps</string>
+    <string name="loading_packages">Loading packages...</string>
+    <string name="no_packages">No matching packages found</string>
+    <string name="batch_progress_title">Batch Optimization in Progress</string>
+    <string name="batch_progress_count">%1$d of %2$d completed</string>
+    <string name="batch_progress_remaining">Estimated remaining: ~%1$ds</string>
+    <string name="placeholder_select_app">Select an application to view DEX optimization details</string>
+
+    <!-- Authorization banner -->
+    <string name="banner_shizuku_not_running">Shizuku Not Running</string>
+    <string name="banner_root_unavailable">Root Unavailable</string>
+    <string name="banner_shizuku_start">Start Shizuku service, then tap Retry</string>
+    <string name="banner_root_install">No su binary found. Install a root solution, then tap Retry</string>
+    <string name="banner_shizuku_needed">Shizuku Authorization Needed</string>
+    <string name="banner_root_needed">Root Access Needed</string>
+    <string name="banner_shizuku_grant_desc">Tap Grant to enable dex2oat compiling &amp; inspection</string>
+    <string name="banner_root_grant_desc">Tap Grant to show the superuser request</string>
+
+    <!-- Settings -->
+    <string name="app_subtitle">Unified DEX2OAT Manager</string>
+    <string name="badge_offline" formatted="false">100% Offline</string>
+    <string name="badge_open_source">Open Source</string>
+    <string name="section_privileges">ELEVATED PRIVILEGES</string>
+    <string name="privilege_method_title">Authorization Method</string>
+    <string name="privilege_method_desc">Choose how Dexor obtains elevated shell privileges.</string>
+    <string name="method_shizuku">Shizuku</string>
+    <string name="method_shizuku_desc">Recommended. No root required. Works via Wireless Debugging or ADB.</string>
+    <string name="method_root">Root</string>
+    <string name="method_root_desc">Use Magisk, KernelSU, or SuperSU to grant superuser access to Dexor.</string>
+    <string name="service_shizuku">Shizuku Service</string>
+    <string name="service_root">Root (su)</string>
+    <string name="status_ready">Authorized &amp; Ready</string>
+    <string name="status_permission_required">Permission Required</string>
+    <string name="status_service_inactive">Service Inactive</string>
+    <string name="status_root_unavailable">Root Unavailable</string>
+    <string name="desc_shizuku_ready">Dexor is connected to Shizuku with elevated shell execution privileges. Native compilation commands are ready.</string>
+    <string name="desc_root_ready">Dexor has superuser access and can execute native compilation commands directly as root.</string>
+    <string name="desc_shizuku_no_permission">Shizuku service is active, but Dexor has not yet been granted permission. Grant permission to enable dexopt compilation.</string>
+    <string name="desc_root_no_permission">Root was detected, but Dexor has not been granted superuser access. Tap Grant Root to show the su prompt.</string>
+    <string name="desc_shizuku_inactive">Shizuku service is not running. Start it via Wireless Debugging (ADB) or Root to enable compilation.</string>
+    <string name="desc_root_unavailable">No su binary was found on this device. Install Magisk, KernelSU, or another root solution, then recheck.</string>
+    <string name="action_grant_shizuku">Grant Shizuku Permission</string>
+    <string name="action_grant_root">Grant Root Access</string>
+    <string name="shizuku_help_link">Need help? View official setup guide</string>
+    <string name="action_setup_guide">Setup Guide</string>
+    <string name="section_privacy">PRIVACY &amp; SECURITY</string>
+    <string name="privacy_title" formatted="false">100% Offline &amp; Private</string>
+    <string name="privacy_body">Dexor requests zero Internet permissions (android.permission.INTERNET is absent from the manifest). The application contains zero telemetry, analytics, tracking, or crash loggers. All operations remain entirely on your device.</string>
+    <string name="privacy_safety_title">System Safety Assurance</string>
+    <string name="privacy_safety_body">All compilation operations execute standard Android platform commands (\'cmd package compile\') through Shizuku or a granted root shell. Dexor does not alter read-only system partitions or modify device security configurations.</string>
+    <string name="section_about">ABOUT &amp; CREDITS</string>
+    <string name="label_developer">Developer</string>
+    <string name="label_license">License</string>
+    <string name="license_mit">MIT License</string>
+    <string name="label_third_party">Third-Party Libraries</string>
+    <string name="label_shizuku_api">Shizuku API</string>
+    <string name="label_compose">Jetpack Compose</string>
+    <string name="label_room">Room SQLite</string>
+    <string name="label_coil">Coil</string>
+    <string name="lib_apache_rikka">Apache 2.0 (RikkaApps)</string>
+    <string name="lib_apache_google">Apache 2.0 (Google LLC)</string>
+    <string name="lib_apache_coil">Apache 2.0 (Coil Contributors)</string>
+    <string name="action_github_repo">GitHub Repo</string>
+    <string name="action_releases">Releases</string>
+
+    <!-- App detail -->
+    <string name="filter_dialog_title">Select Compiler Filter</string>
+    <string name="filter_dialog_subtitle">Choose an ART compilation mode for %1$s</string>
+    <string name="estimated_seconds">~%1$ds</string>
+    <string name="label_selected_filter">Selected Filter</string>
+    <string name="cd_change_filter">Change Filter</string>
+    <string name="compiling">Optimizing...</string>
+    <string name="action_grant_access">Grant Access</string>
+    <string name="action_apply_mode">Apply Mode</string>
+    <string name="label_dex_filter">DEX FILTER</string>
+    <string name="label_trigger_reason">TRIGGER REASON</string>
+    <string name="package_info_title">Package Information &amp; File Paths</string>
+    <string name="label_version">Version</string>
+    <string name="label_target_min_sdk">Target / Min SDK</string>
+    <string name="sdk_value">Android %1$d (API %1$d) / Min %2$s</string>
+    <string name="label_last_updated">Last Updated</string>
+    <string name="label_apk_source">APK Source Path</string>
+    <string name="label_data_dir">Private Data Dir</string>
+    <string name="source_google_play">Google Play</string>
+    <string name="source_system">System</string>
+    <string name="source_user">User</string>
+
+    <!-- Compilation modes -->
+    <string name="mode_verify_desc">Completely clears all native code binaries. Frees up maximum storage space. Reverts the app to the raw JIT interpreter.</string>
+    <string name="mode_space_desc">Compiles only core initialization methods. Optimizes for the lowest possible storage footprint while ensuring stable app boot times.</string>
+    <string name="mode_speed_desc">Force-compiles all accessible app methods into native machine code. Maximizes runtime smoothness and eliminates micro-stutters (ideal for gaming).</string>
+    <string name="mode_everything_desc">Compiles all code and resolves all class architecture references. Provides maximum possible deep optimization but uses the most storage space.</string>
+
+    <!-- Compilation bottom sheet -->
+    <string name="compile_title">Compile: %1$s</string>
+    <string name="batch_sheet_title">Batch Optimization (%1$d apps)</string>
+    <string name="estimated_total">Estimated total: %1$s (%2$d packages)</string>
+    <string name="duration_min_sec">%1$dm %2$ds</string>
+    <string name="duration_sec">%1$ds</string>
+
+    <!-- Source chips -->
+    <string name="chip_system">SYS</string>
+    <string name="chip_play">PLAY</string>
+    <string name="chip_user">USER</string>
+
+    <!-- Snackbar / toast -->
+    <string name="snack_load_error">Error loading apps: %1$s</string>
+    <string name="snack_refreshed">Refreshed %1$d packages</string>
+    <string name="snack_refresh_failed">Refresh failed: %1$s</string>
+    <string name="snack_optimizing">Optimizing %1$s (%2$s)...</string>
+    <string name="snack_optimized">%1$s optimized (%2$s)</string>
+    <string name="snack_failed">Failed: %1$s</string>
+    <string name="snack_batch_complete">Batch complete: %1$d optimized, %2$d failed</string>
+    <string name="snack_permission_required">Elevated permission required to apply mode</string>
+    <string name="snack_root_not_granted">Root access was not granted</string>
+    <string name="toast_shizuku_denied">Shizuku permission denied</string>
 </resources>

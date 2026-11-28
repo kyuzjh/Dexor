@@ -8,8 +8,8 @@ import com.wrick.dexor.db.AppDao
 import com.wrick.dexor.db.AppEntity
 import com.wrick.dexor.model.AppInfo
 import com.wrick.dexor.model.InstallSource
+import com.wrick.dexor.privilege.PrivilegeManager
 import com.wrick.dexor.shizuku.DexManager
-import com.wrick.dexor.shizuku.ShizukuHelper
 import com.wrick.dexor.ui.util.AppIconManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -37,7 +37,7 @@ class AppRepository(
         val packagesDeferred = async { pm.getInstalledPackages(0) }
         val savedEntitiesDeferred = async { appDao.getAllApps().associateBy { it.packageName } }
         val dexoptMapDeferred = async {
-            if (ShizukuHelper.isShizukuAvailable() && ShizukuHelper.hasPermission()) {
+            if (PrivilegeManager.isReady()) {
                 DexManager.getAllDexoptStates()
             } else {
                 emptyMap()

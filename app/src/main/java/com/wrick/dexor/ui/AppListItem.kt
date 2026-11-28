@@ -17,6 +17,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -120,7 +121,7 @@ fun AppListItem(
                     ) {
                         Image(
                             painter = painterResource(id = R.drawable.ic_google_play),
-                            contentDescription = "Google Play",
+                            contentDescription = stringResource(R.string.source_google_play),
                             modifier = Modifier.size(14.dp)
                         )
                     }
@@ -160,11 +161,14 @@ private fun statusColor(status: String): Color = when (status.lowercase()) {
     else -> Color(0xFF455A64)
 }
 
-private fun sourceLabel(s: InstallSource) = when (s) {
-    InstallSource.SYSTEM -> "SYS"
-    InstallSource.GOOGLE_PLAY -> "PLAY"
-    InstallSource.USER -> "USER"
-}
+@Composable
+private fun sourceLabel(s: InstallSource) = stringResource(
+    when (s) {
+        InstallSource.SYSTEM -> R.string.chip_system
+        InstallSource.GOOGLE_PLAY -> R.string.chip_play
+        InstallSource.USER -> R.string.chip_user
+    }
+)
 
 private fun sourceColor(s: InstallSource) = when (s) {
     InstallSource.SYSTEM -> Color(0xFF455A64)

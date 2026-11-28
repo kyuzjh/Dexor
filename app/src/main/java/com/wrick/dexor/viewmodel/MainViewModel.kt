@@ -2,15 +2,17 @@ package com.wrick.dexor.viewmodel
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
+import com.wrick.dexor.R
 import androidx.lifecycle.viewModelScope
 import com.wrick.dexor.db.AppDatabase
 import com.wrick.dexor.model.AppFilter
 import com.wrick.dexor.model.AppInfo
 import com.wrick.dexor.model.InstallSource
-import com.wrick.dexor.model.ShizukuState
+import com.wrick.dexor.model.PrivilegeMethod
+import com.wrick.dexor.model.PrivilegeState
 import com.wrick.dexor.model.SortMode
+import com.wrick.dexor.privilege.PrivilegeManager
 import com.wrick.dexor.repository.AppRepository
-import com.wrick.dexor.shizuku.ShizukuHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,6 +24,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val repository: AppRepository
@@ -102,8 +105,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
-    private val _shizukuState = MutableStateFlow(ShizukuState.NOT_RUNNING)
-    val shizukuState: StateFlow<ShizukuState> = _shizukuState.asStateFlow()
+    private val _privilegeState = MutableStateFlow(PrivilegeState.NOT_AVAILABLE)
+    val privilegeState: StateFlow<PrivilegeState> = _privilegeState.asStateFlow()
+
+    private val _privilegeMethod = MutableStateFlow(PrivilegeManager.getMethod())
+    val privilegeMethod: StateFlow<PrivilegeMethod> = _privilegeMethod.asStateFlow()
 
     private val _selectedApps = MutableStateFlow<Set<String>>(emptySet())
     val selectedApps: StateFlow<Set<String>> = _selectedApps.asStateFlow()
@@ -159,19 +165,47 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     // --- Actions ---
 
-    fun refreshShizukuState() {
+    fun refreshPrivilegeState() {
         viewModelScope.launch(Dispatchers.IO) {
-            val state = when {
-                !ShizukuHelper.isShizukuAvailable() -> ShizukuState.NOT_RUNNING
-                !ShizukuHelper.hasPermission() -> ShizukuState.NO_PERMISSION
-                else -> ShizukuState.READY
-            }
-            _shizukuState.value = state
+            _privilegeMethod.value = PrivilegeManager.getMethod()
+            PrivilegeManager.refreshAvailability()
+            _privilegeState.value = PrivilegeManager.getState()
         }
     }
 
-    fun requestShizukuPermission() {
-        ShizukuHelper.requestPermission()
+    /** Switch between the Shizuku and Root backends. */
+    fun setPrivilegeMethod(method: PrivilegeMethod) {
+        if (_privilegeMethod.value == method) return
+        PrivilegeManager.setMethod(method)
+        _privilegeMethod.value = method
+        _privilegeState.value = PrivilegeState.NOT_AVAILABLE
+        refreshPrivilegeState()
+        // DEX status can only be read with elevated privileges, so reload once available.
+        refreshApps()
+    }
+
+    /**
+     * Request access for the currently selected backend.
+     * For Shizuku this is asynchronous (result delivered to MainActivity's listener);
+     * for Root it blocks on the su prompt and then refreshes state.
+     */
+    fun requestPrivilege() {
+        when (PrivilegeManager.getMethod()) {
+            PrivilegeMethod.SHIZUKU -> PrivilegeManager.requestShizukuPermission()
+            PrivilegeMethod.ROOT -> viewModelScope.launch {
+                val granted = withContext(Dispatchers.IO) {
+                    PrivilegeManager.requestRootAccess()
+                }
+                _privilegeState.value = withContext(Dispatchers.IO) {
+                    PrivilegeManager.getState()
+                }
+                if (granted && _privilegeState.value == PrivilegeState.READY) {
+                    refreshApps()
+                } else {
+                    _snackMessage.value = getApplication<Application>().getString(R.string.snack_root_not_granted)
+                }
+            }
+        }
     }
 
     fun setFilter(f: AppFilter) { _filter.value = f }
@@ -185,11 +219,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         loadJob?.cancel()
         loadJob = viewModelScope.launch {
             _isLoading.value = true
-            refreshShizukuState()
+            refreshPrivilegeState()
             try {
                 _allApps.value = repository.getInstalledApps()
             } catch (e: Exception) {
-                _snackMessage.value = "Error loading apps: ${e.message}"
+                _snackMessage.value = getApplication<Application>()
+                    .getString(R.string.snack_load_error, e.message ?: "")
             } finally {
                 _isLoading.value = false
             }
@@ -200,13 +235,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         loadJob?.cancel()
         loadJob = viewModelScope.launch {
             _isLoading.value = true
-            refreshShizukuState()
+            refreshPrivilegeState()
             try {
                 val apps = repository.getInstalledApps()
                 _allApps.value = apps
-                _snackMessage.value = "Refreshed ${apps.size} packages"
+                _snackMessage.value = getApplication<Application>()
+                    .getString(R.string.snack_refreshed, apps.size)
             } catch (e: Exception) {
-                _snackMessage.value = "Refresh failed: ${e.message}"
+                _snackMessage.value = getApplication<Application>()
+                    .getString(R.string.snack_refresh_failed, e.message ?: "")
             } finally {
                 _isLoading.value = false
             }
@@ -240,15 +277,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     // --- Compilation ---
     fun compileApp(packageName: String, mode: String) {
-        if (!ShizukuHelper.isShizukuAvailable() || !ShizukuHelper.hasPermission()) {
-            _snackMessage.value = "Shizuku permission required to apply mode"
+        if (!PrivilegeManager.isReady()) {
+            _snackMessage.value = getApplication<Application>()
+                .getString(R.string.snack_permission_required)
             _showSettingsDialog.value = true
             return
         }
 
         viewModelScope.launch {
             _isCompilingDetail.value = true
-            _snackMessage.value = "Optimizing $packageName ($mode)..."
+            _snackMessage.value = getApplication<Application>()
+                .getString(R.string.snack_optimizing, packageName, mode)
             val result = repository.compileApp(packageName, mode)
 
             val target = _allApps.value.find { it.packageName == packageName }
@@ -261,16 +300,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
 
             _snackMessage.value = result.fold(
-                onSuccess = { "$packageName optimized ($mode)" },
-                onFailure = { "Failed: ${it.message}" }
+                onSuccess = {
+                    getApplication<Application>().getString(R.string.snack_optimized, packageName, mode)
+                },
+                onFailure = {
+                    getApplication<Application>().getString(R.string.snack_failed, it.message ?: "")
+                }
             )
             _isCompilingDetail.value = false
         }
     }
 
     fun compileBatch(mode: String) {
-        if (!ShizukuHelper.isShizukuAvailable() || !ShizukuHelper.hasPermission()) {
-            _snackMessage.value = "Shizuku permission required to apply mode"
+        if (!PrivilegeManager.isReady()) {
+            _snackMessage.value = getApplication<Application>()
+                .getString(R.string.snack_permission_required)
             _showSettingsDialog.value = true
             return
         }
@@ -290,7 +334,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _batchProgress.value = null
             _isSelectionMode.value = false
             _selectedApps.value = emptySet()
-            _snackMessage.value = "Batch complete: $ok optimized, $fail failed"
+            _snackMessage.value = getApplication<Application>()
+                .getString(R.string.snack_batch_complete, ok, fail)
             _allApps.value = repository.getInstalledApps()
         }
     }

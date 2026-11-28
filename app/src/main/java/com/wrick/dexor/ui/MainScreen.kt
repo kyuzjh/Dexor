@@ -35,6 +35,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -43,7 +44,8 @@ import com.wrick.dexor.R
 import com.wrick.dexor.model.AppInfo
 import com.wrick.dexor.model.COMPILE_MODES
 import com.wrick.dexor.model.InstallSource
-import com.wrick.dexor.model.ShizukuState
+import com.wrick.dexor.model.PrivilegeMethod
+import com.wrick.dexor.model.PrivilegeState
 import com.wrick.dexor.model.SortMode
 import com.wrick.dexor.ui.theme.DexorDimensions
 import com.wrick.dexor.viewmodel.MainViewModel
@@ -59,7 +61,8 @@ fun MainScreen(
     val isSelectionMode by viewModel.isSelectionMode.collectAsState()
     val selectedApps by viewModel.selectedApps.collectAsState()
     val batchProgress by viewModel.batchProgress.collectAsState()
-    val shizukuState by viewModel.shizukuState.collectAsState()
+    val privilegeState by viewModel.privilegeState.collectAsState()
+    val privilegeMethod by viewModel.privilegeMethod.collectAsState()
     val currentSort by viewModel.sortMode.collectAsState()
     val searchQuery by viewModel.searchQuery.collectAsState()
     val snackMessage by viewModel.snackMessage.collectAsState()
@@ -104,7 +107,8 @@ fun MainScreen(
             selectedApps = selectedApps,
             detailApp = detailApp,
             isCompilingDetail = isCompilingDetail,
-            shizukuState = shizukuState,
+            privilegeState = privilegeState,
+            privilegeMethod = privilegeMethod,
             currentSort = currentSort,
             searchQuery = searchQuery,
             userListState = userListState,
@@ -149,9 +153,11 @@ fun MainScreen(
             when (state) {
                 "SETTINGS" -> {
                     SettingsScreen(
-                        shizukuState = shizukuState,
-                        onRequestPermission = { viewModel.requestShizukuPermission() },
-                        onRefreshShizuku = { viewModel.refreshShizukuState() },
+                        privilegeMethod = privilegeMethod,
+                        privilegeState = privilegeState,
+                        onRequestPermission = { viewModel.requestPrivilege() },
+                        onRefreshPrivilege = { viewModel.refreshPrivilegeState() },
+                        onSelectMethod = { viewModel.setPrivilegeMethod(it) },
                         onBack = { viewModel.closeSettingsDialog() }
                     )
                 }
@@ -161,8 +167,8 @@ fun MainScreen(
                         AppDetailScreen(
                             app = appToShow,
                             isCompiling = isCompilingDetail,
-                            isShizukuReady = shizukuState == ShizukuState.READY,
-                            onRequestPermission = { viewModel.requestShizukuPermission() },
+                            isPrivilegeReady = privilegeState == PrivilegeState.READY,
+                            onRequestPermission = { viewModel.requestPrivilege() },
                             onBack = { viewModel.closeAppDetail() },
                             onCompile = { mode -> viewModel.compileApp(appToShow.packageName, mode) },
                             showBackButton = true
@@ -175,7 +181,8 @@ fun MainScreen(
                         isLoading = isLoading,
                         isSelectionMode = isSelectionMode,
                         selectedApps = selectedApps,
-                        shizukuState = shizukuState,
+                        privilegeState = privilegeState,
+                        privilegeMethod = privilegeMethod,
                         currentSort = currentSort,
                         searchQuery = searchQuery,
                         userListState = userListState,
@@ -217,11 +224,11 @@ fun MainScreen(
 
         AlertDialog(
             onDismissRequest = { },
-            title = { Text("Batch Optimization in Progress", style = MaterialTheme.typography.titleLarge) },
+            title = { Text(stringResource(R.string.batch_progress_title), style = MaterialTheme.typography.titleLarge) },
             text = {
                 Column {
                     Text(
-                        "$current of $total completed",
+                        stringResource(R.string.batch_progress_count, current, total),
                         style = MaterialTheme.typography.titleMedium,
                         color = Color.White
                     )
@@ -235,7 +242,7 @@ fun MainScreen(
                     )
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        "Estimated remaining: ~${remaining}s",
+                        stringResource(R.string.batch_progress_remaining, remaining),
                         style = MaterialTheme.typography.bodySmall,
                         color = Color(0xFF78909C)
                     )
@@ -254,7 +261,8 @@ private fun SinglePaneList(
     isLoading: Boolean,
     isSelectionMode: Boolean,
     selectedApps: Set<String>,
-    shizukuState: ShizukuState,
+    privilegeState: PrivilegeState,
+    privilegeMethod: PrivilegeMethod,
     currentSort: SortMode,
     searchQuery: String,
     userListState: LazyListState,
@@ -296,7 +304,7 @@ private fun SinglePaneList(
             TopAppBar(
                 title = {
                     if (isSelectionMode) {
-                        Text("${selectedApps.size} Selected", style = MaterialTheme.typography.titleLarge)
+                        Text(stringResource(R.string.selected_count, selectedApps.size), style = MaterialTheme.typography.titleLarge)
                     } else {
                         Text(
                             "DEXOR",
@@ -315,7 +323,7 @@ private fun SinglePaneList(
                             onClick = { viewModel.deselectAll() },
                             modifier = Modifier.size(DexorDimensions.minTouchTarget)
                         ) {
-                            Icon(Icons.Default.Close, "Cancel")
+                            Icon(Icons.Default.Close, stringResource(R.string.action_cancel))
                         }
                     }
                 },
@@ -325,7 +333,7 @@ private fun SinglePaneList(
                             onClick = onToggleSearch,
                             modifier = Modifier.size(DexorDimensions.minTouchTarget)
                         ) {
-                            Icon(Icons.Default.Search, "Search")
+                            Icon(Icons.Default.Search, stringResource(R.string.action_search))
                         }
 
                         // Sort dropdown
@@ -336,7 +344,7 @@ private fun SinglePaneList(
                             ) {
                                 Icon(
                                     painter = painterResource(id = R.drawable.ic_sort),
-                                    contentDescription = "Sort Options",
+                                    contentDescription = stringResource(R.string.cd_sort_options),
                                     tint = Color(0xFFECEFF1),
                                     modifier = Modifier.size(20.dp)
                                 )
@@ -350,9 +358,9 @@ private fun SinglePaneList(
                                         text = {
                                             Text(
                                                 when (mode) {
-                                                    SortMode.NAME -> "Sort by Name"
-                                                    SortMode.DEX_STATUS -> "Sort by DEX Status"
-                                                    SortMode.SOURCE -> "Sort by Source"
+                                                    SortMode.NAME -> stringResource(R.string.sort_by_name)
+                                                    SortMode.DEX_STATUS -> stringResource(R.string.sort_by_dex)
+                                                    SortMode.SOURCE -> stringResource(R.string.sort_by_source)
                                                 },
                                                 color = if (currentSort == mode) Color(0xFF90CAF9) else Color.White,
                                                 fontWeight = if (currentSort == mode) FontWeight.Bold else FontWeight.Normal
@@ -372,7 +380,7 @@ private fun SinglePaneList(
                             onClick = { viewModel.openSettingsDialog() },
                             modifier = Modifier.size(DexorDimensions.minTouchTarget)
                         ) {
-                            Icon(Icons.Default.Settings, contentDescription = "Settings & About")
+                            Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.cd_settings_about))
                         }
 
                         // Fast Scan Refresh with smooth rotating feedback
@@ -383,7 +391,7 @@ private fun SinglePaneList(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Refresh,
-                                contentDescription = "Refresh",
+                                contentDescription = stringResource(R.string.action_refresh),
                                 modifier = Modifier.graphicsLayer {
                                     rotationZ = if (isLoading) refreshRotation else 0f
                                 },
@@ -398,7 +406,7 @@ private fun SinglePaneList(
                             },
                             modifier = Modifier.defaultMinSize(minHeight = DexorDimensions.minTouchTarget)
                         ) {
-                            Text("All", color = Color(0xFF90CAF9), style = MaterialTheme.typography.labelLarge)
+                            Text(stringResource(R.string.select_all), color = Color(0xFF90CAF9), style = MaterialTheme.typography.labelLarge)
                         }
                     }
                 },
@@ -426,7 +434,7 @@ private fun SinglePaneList(
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2196F3)),
                         shape = RoundedCornerShape(DexorDimensions.cornerMedium)
                     ) {
-                        Text("Batch Optimize (${selectedApps.size} apps)", style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.batch_optimize_count, selectedApps.size), style = MaterialTheme.typography.titleMedium)
                     }
                 }
             }
@@ -454,7 +462,7 @@ private fun SinglePaneList(
                 ) {
                     Icon(
                         Icons.Default.KeyboardArrowUp,
-                        contentDescription = "Scroll to top",
+                        contentDescription = stringResource(R.string.scroll_to_top),
                         modifier = Modifier.size(22.dp)
                     )
                 }
@@ -468,10 +476,11 @@ private fun SinglePaneList(
                 .fillMaxSize()
                 .padding(padding)
         ) {
-            // Material 3 Styled Shizuku Authorization Banner
-            ShizukuBanner(
-                state = shizukuState,
-                onGrant = { viewModel.requestShizukuPermission() },
+            // Material 3 Styled Authorization Banner (Shizuku or Root)
+            PrivilegeBanner(
+                method = privilegeMethod,
+                state = privilegeState,
+                onGrant = { viewModel.requestPrivilege() },
                 onRetry = { viewModel.refreshApps() }
             )
 
@@ -491,7 +500,7 @@ private fun SinglePaneList(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = DexorDimensions.spaceDefault, vertical = 6.dp),
-                    placeholder = { Text("Search by name or package...") },
+                    placeholder = { Text(stringResource(R.string.search_hint)) },
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedTextColor = Color.White,
@@ -504,7 +513,7 @@ private fun SinglePaneList(
                     trailingIcon = {
                         if (searchQuery.isNotEmpty()) {
                             IconButton(onClick = { viewModel.setSearchQuery("") }) {
-                                Icon(Icons.Default.Close, "Clear", tint = Color.White)
+                                Icon(Icons.Default.Close, stringResource(R.string.action_clear), tint = Color.White)
                             }
                         }
                     }
@@ -523,8 +532,8 @@ private fun SinglePaneList(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     val tabItems = listOf(
-                        Pair("User Apps", userList.size),
-                        Pair("System Apps", sysList.size)
+                        Pair(stringResource(R.string.tab_user_apps), userList.size),
+                        Pair(stringResource(R.string.tab_system_apps), sysList.size)
                     )
 
                     tabItems.forEachIndexed { index, pair ->
@@ -590,12 +599,12 @@ private fun SinglePaneList(
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             CircularProgressIndicator(color = Color(0xFF90CAF9))
                             Spacer(Modifier.height(DexorDimensions.spaceMedium))
-                            Text("Loading packages...", color = Color(0xFF90A4AE), style = MaterialTheme.typography.bodyMedium)
+                            Text(stringResource(R.string.loading_packages), color = Color(0xFF90A4AE), style = MaterialTheme.typography.bodyMedium)
                         }
                     }
                 } else if (listForPage.isEmpty()) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text("No matching packages found", color = Color(0xFF78909C), style = MaterialTheme.typography.bodyLarge)
+                        Text(stringResource(R.string.no_packages), color = Color(0xFF78909C), style = MaterialTheme.typography.bodyLarge)
                     }
                 } else {
                     LazyColumn(
@@ -648,7 +657,8 @@ private fun TwoPaneLayout(
     selectedApps: Set<String>,
     detailApp: AppInfo?,
     isCompilingDetail: Boolean,
-    shizukuState: ShizukuState,
+    privilegeState: PrivilegeState,
+    privilegeMethod: PrivilegeMethod,
     currentSort: SortMode,
     searchQuery: String,
     userListState: LazyListState,
@@ -669,7 +679,8 @@ private fun TwoPaneLayout(
                 isLoading = isLoading,
                 isSelectionMode = isSelectionMode,
                 selectedApps = selectedApps,
-                shizukuState = shizukuState,
+                privilegeState = privilegeState,
+                privilegeMethod = privilegeMethod,
                 currentSort = currentSort,
                 searchQuery = searchQuery,
                 userListState = userListState,
@@ -692,17 +703,19 @@ private fun TwoPaneLayout(
         Box(modifier = Modifier.weight(1.2f).fillMaxHeight()) {
             if (showSettings) {
                 SettingsScreen(
-                    shizukuState = shizukuState,
-                    onRequestPermission = { viewModel.requestShizukuPermission() },
-                    onRefreshShizuku = { viewModel.refreshShizukuState() },
+                    privilegeMethod = privilegeMethod,
+                    privilegeState = privilegeState,
+                    onRequestPermission = { viewModel.requestPrivilege() },
+                    onRefreshPrivilege = { viewModel.refreshPrivilegeState() },
+                    onSelectMethod = { viewModel.setPrivilegeMethod(it) },
                     onBack = onCloseSettings
                 )
             } else if (detailApp != null) {
                 AppDetailScreen(
                     app = detailApp,
                     isCompiling = isCompilingDetail,
-                    isShizukuReady = shizukuState == ShizukuState.READY,
-                    onRequestPermission = { viewModel.requestShizukuPermission() },
+                    isPrivilegeReady = privilegeState == PrivilegeState.READY,
+                    onRequestPermission = { viewModel.requestPrivilege() },
                     onBack = { viewModel.closeAppDetail() },
                     onCompile = { mode -> viewModel.compileApp(detailApp.packageName, mode) },
                     showBackButton = false
@@ -714,7 +727,7 @@ private fun TwoPaneLayout(
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Text(
-                            "Select an application to view DEX optimization details",
+                            stringResource(R.string.placeholder_select_app),
                             style = MaterialTheme.typography.bodyMedium,
                             color = Color(0xFF78909C)
                         )
@@ -726,19 +739,20 @@ private fun TwoPaneLayout(
 }
 
 @Composable
-fun ShizukuBanner(
-    state: ShizukuState,
+fun PrivilegeBanner(
+    method: PrivilegeMethod,
+    state: PrivilegeState,
     onGrant: () -> Unit,
     onRetry: () -> Unit
 ) {
     AnimatedVisibility(
-        visible = state != ShizukuState.READY,
+        visible = state != PrivilegeState.READY,
         enter = fadeIn() + expandVertically(),
         exit = fadeOut() + shrinkVertically()
     ) {
         when (state) {
-            ShizukuState.READY -> { /* clean minimal UI when ready */ }
-            ShizukuState.NOT_RUNNING -> {
+            PrivilegeState.READY -> { /* clean minimal UI when ready */ }
+            PrivilegeState.NOT_AVAILABLE -> {
                 Surface(
                     color = Color(0xFF2D1214),
                     shape = RoundedCornerShape(DexorDimensions.cornerMedium),
@@ -751,9 +765,23 @@ fun ShizukuBanner(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(Modifier.weight(1f)) {
-                            Text("Shizuku Not Running", color = Color(0xFFFF8A80), style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                text = when (method) {
+                                    PrivilegeMethod.SHIZUKU -> stringResource(R.string.banner_shizuku_not_running)
+                                    PrivilegeMethod.ROOT -> stringResource(R.string.banner_root_unavailable)
+                                },
+                                color = Color(0xFFFF8A80),
+                                style = MaterialTheme.typography.titleMedium
+                            )
                             Spacer(Modifier.height(2.dp))
-                            Text("Start Shizuku service, then tap Retry", color = Color(0xFFFFCDD2), style = MaterialTheme.typography.bodySmall)
+                            Text(
+                                text = when (method) {
+                                    PrivilegeMethod.SHIZUKU -> stringResource(R.string.banner_shizuku_start)
+                                    PrivilegeMethod.ROOT -> stringResource(R.string.banner_root_install)
+                                },
+                                color = Color(0xFFFFCDD2),
+                                style = MaterialTheme.typography.bodySmall
+                            )
                         }
                         Button(
                             onClick = onRetry,
@@ -761,12 +789,12 @@ fun ShizukuBanner(
                             shape = RoundedCornerShape(DexorDimensions.cornerSmall),
                             modifier = Modifier.defaultMinSize(minHeight = DexorDimensions.minTouchTarget)
                         ) {
-                            Text("Retry", color = Color.White, style = MaterialTheme.typography.labelLarge)
+                            Text(stringResource(R.string.action_retry), color = Color.White, style = MaterialTheme.typography.labelLarge)
                         }
                     }
                 }
             }
-            ShizukuState.NO_PERMISSION -> {
+            PrivilegeState.NO_PERMISSION -> {
                 Surface(
                     color = Color(0xFF2C1E12),
                     shape = RoundedCornerShape(DexorDimensions.cornerMedium),
@@ -779,9 +807,23 @@ fun ShizukuBanner(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(Modifier.weight(1f)) {
-                            Text("Shizuku Authorization Needed", color = Color(0xFFFFB74D), style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                text = when (method) {
+                                    PrivilegeMethod.SHIZUKU -> stringResource(R.string.banner_shizuku_needed)
+                                    PrivilegeMethod.ROOT -> stringResource(R.string.banner_root_needed)
+                                },
+                                color = Color(0xFFFFB74D),
+                                style = MaterialTheme.typography.titleMedium
+                            )
                             Spacer(Modifier.height(2.dp))
-                            Text("Tap Grant to enable dex2oat compiling & inspection", color = Color(0xFFFFE0B2), style = MaterialTheme.typography.bodySmall)
+                            Text(
+                                text = when (method) {
+                                    PrivilegeMethod.SHIZUKU -> stringResource(R.string.banner_shizuku_grant_desc)
+                                    PrivilegeMethod.ROOT -> stringResource(R.string.banner_root_grant_desc)
+                                },
+                                color = Color(0xFFFFE0B2),
+                                style = MaterialTheme.typography.bodySmall
+                            )
                         }
                         Button(
                             onClick = onGrant,
@@ -789,7 +831,7 @@ fun ShizukuBanner(
                             shape = RoundedCornerShape(DexorDimensions.cornerSmall),
                             modifier = Modifier.defaultMinSize(minHeight = DexorDimensions.minTouchTarget)
                         ) {
-                            Text("Grant", color = Color.White, style = MaterialTheme.typography.labelLarge)
+                            Text(stringResource(R.string.action_grant), color = Color.White, style = MaterialTheme.typography.labelLarge)
                         }
                     }
                 }
