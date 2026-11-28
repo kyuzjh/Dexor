@@ -7,13 +7,18 @@
 <h3 align="center">Unified DEX2OAT Runtime & Ahead-Of-Time (AOT) Bytecode Manager for Android</h3>
 
 <p align="center">
-  <a href="https://github.com/DeveshTone/Dexor/releases"><img src="https://img.shields.io/badge/Release-v1.0.0-blue?style=flat-square" alt="Release" /></a>
+  <a href="https://github.com/kyuzjh/Dexor/releases"><img src="https://img.shields.io/badge/Release-v1.1-blue?style=flat-square" alt="Release" /></a>
   <a href="https://developer.android.com"><img src="https://img.shields.io/badge/Android-9.0%20--%2015%20(API%2028--35)-brightgreen?style=flat-square" alt="Android Support" /></a>
   <a href="https://github.com/RikkaApps/Shizuku"><img src="https://img.shields.io/badge/Shizuku%20%2F%20Root-Supported-orange?style=flat-square" alt="Shizuku or Root" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="MIT License" /></a>
-  <img src="https://img.shields.io/badge/APK%20Size-3.16%20MB-purple?style=flat-square" alt="APK Size" />
+  <img src="https://img.shields.io/badge/APK%20Size-3.23%20MB-purple?style=flat-square" alt="APK Size" />
   <img src="https://img.shields.io/badge/Privacy-100%25%20Offline%20(Zero%20Internet)-success?style=flat-square" alt="100% Offline" />
 </p>
+
+> [!IMPORTANT]
+> ### 🆕 v1.1 更新 / What's New
+> - **Root 授权支持 / Root authorization:** 除 Shizuku 外，现在可以直接使用 **Magisk / KernelSU / SuperSU** 的 Root 权限来执行 DEX 编译。In addition to Shizuku, Dexor can now run through a granted **root (`su`)** shell.
+> - **简体中文界面 / Simplified Chinese UI:** 完整的中文界面，自动跟随系统语言。Full Chinese interface that follows the system language automatically.
 
 ---
 
